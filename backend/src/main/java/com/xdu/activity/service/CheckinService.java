@@ -33,7 +33,7 @@ import java.math.RoundingMode;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.Base64;
-
+import java.time.temporal.ChronoUnit;
 @Service
 public class CheckinService {
 
@@ -134,7 +134,7 @@ public class CheckinService {
             throw new BusinessException(ErrorCode.BAD_REQUEST, "当前活动未启用动态二维码签到模式，请先配置策略");
         }
 
-        LocalDateTime issuedAt = LocalDateTime.now(Result.SCHOOL_ZONE);
+        LocalDateTime issuedAt = LocalDateTime.now(Result.SCHOOL_ZONE).truncatedTo(ChronoUnit.SECONDS);
         LocalDateTime expiresAt = issuedAt.plusSeconds(DYNAMIC_REFRESH_SECONDS);
         String rawToken = idGenerator.nextSecureCode("tk_", 16);
         String tokenHash = idGenerator.sha256Hex(rawToken);
