@@ -21,7 +21,7 @@ const routes = [
       {
         path: 'activities',
         name: 'AdminActivities',
-        component: () => import('../views/admin/ActivityListPlaceholder.vue'),
+        component: () => import('../views/admin/ActivityListView.vue'),
         meta: { title: '活动列表管理', requiresAuth: true }
       },
       {

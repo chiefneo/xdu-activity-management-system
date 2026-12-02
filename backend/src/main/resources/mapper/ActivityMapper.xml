@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.xdu.activity.mapper.ActivityMapper">
+
+    <sql id="baseColumns">
+        a.id, a.created_by, a.name, a.type, a.intro,
+        a.start_time, a.end_time, a.location,
+        a.registration_start, a.registration_deadline,
+        a.capacity, a.live_url, a.published_at,
+        a.poster_version, a.is_deleted, a.version,
+        a.created_at, a.updated_at
+    </sql>
+
+    <sql id="filterWhere">
+        WHERE a.is_deleted = 0
+        <if test="type != null and type != ''">
+            AND a.type = #{type}
+        </if>
+        <if test="startFrom != null">
+            AND a.start_time &gt;= #{startFrom}
+        </if>
+        <if test="startTo != null">
+            AND a.start_time &lt;= #{startTo}
+        </if>
+        <if test="keyword != null and keyword != ''">
+            AND a.name LIKE CONCAT('%', #{keyword}, '%')
+        </if>
+        <if test="status == 'UNPUBLISHED'">
+            AND a.published_at IS NULL
+        </if>
+        <if test="status == 'ENDED'">
+            AND a.published_at IS NOT NULL
+            AND #{now} &gt;= a.end_time
+        </if>
+        <if test="status == 'CLOSED'">
+            AND a.published_at IS NOT NULL
+            AND #{now} &gt;= a.registration_deadline
+            AND #{now} &lt; a.end_time
+        </if>
+        <if test="status == 'REGISTERING'">
+            AND a.published_at IS NOT NULL
+            AND #{now} &lt; a.registration_deadline
+            AND #{now} &lt; a.end_time
+        </if>
+    </sql>
+
+    <insert id="insert" parameterType="com.xdu.activity.entity.Activity">
+        INSERT INTO t_activity (
+        id, created_by, name, type, intro,
+        start_time, end_time, location,
+        registration_start, registration_deadline,
+        capacity, live_url, published_at,
+        poster_version, is_deleted, version,
+        created_at, updated_at
+        ) VALUES (
+        #{id}, #{createdBy}, #{name}, #{type}, #{intro},
+        #{startTime}, #{endTime}, #{location},
+        #{registrationStart}, #{registrationDeadline},
+        #{capacity}, #{liveUrl}, #{publishedAt},
+        #{posterVersion}, #{isDeleted}, #{version},
+        #{createdAt}, #{updatedAt}
+        )
+    </insert>
+
+    <select id="findById" resultType="com.xdu.activity.entity.Activity">
+        SELECT
+        <include refid="baseColumns"/>,
+        COALESCE(r.enrolled_count, 0) AS enrolled_count
+        FROM t_activity a
+        LEFT JOIN (
+        SELECT activity_id, COUNT(*) AS enrolled_count
+        FROM t_registration
+        WHERE activity_id = #{id}
+        GROUP BY activity_id
+        ) r ON r.activity_id = a.id
+        WHERE a.id = #{id}
+    </select>
+
+    <select id="lockByIdForUpdate" resultType="com.xdu.activity.entity.Activity">
+        SELECT <include refid="baseColumns"/>
+        FROM t_activity a
+        WHERE a.id = #{id}
+        FOR UPDATE
+    </select>
+
+    <select id="countRegistrationsByActivityId" resultType="int">
+        SELECT COUNT(*)
+        FROM t_registration
+        WHERE activity_id = #{activityId}
+    </select>
+
+    <select id="countByFilter" resultType="long">
+        SELECT COUNT(*)
+        FROM t_activity a
+        <include refid="filterWhere"/>
+    </select>
+
+    <select id="queryPageByFilter" resultType="com.xdu.activity.entity.Activity">
+        SELECT
+        <include refid="baseColumns"/>,
+        COALESCE(r.enrolled_count, 0) AS enrolled_count
+        FROM t_activity a
+        LEFT JOIN (
+        SELECT activity_id, COUNT(*) AS enrolled_count
+        FROM t_registration
+        GROUP BY activity_id
+        ) r ON r.activity_id = a.id
+        <include refid="filterWhere"/>
+        ORDER BY a.start_time ASC, a.id ASC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <update id="updateWithOptimisticLock">
+        UPDATE t_activity
+        SET
+        name = #{activity.name},
+        type = #{activity.type},
+        intro = #{activity.intro},
+        start_time = #{activity.startTime},
+        end_time = #{activity.endTime},
+        location = #{activity.location},
+        registration_start = #{activity.registrationStart},
+        registration_deadline = #{activity.registrationDeadline},
+        capacity = #{activity.capacity},
+        live_url = #{activity.liveUrl},
+        version = version + 1,
+        updated_at = #{activity.updatedAt}
+        WHERE id = #{activity.id}
+        AND is_deleted = 0
+        AND version = #{expectedVersion}
+    </update>
+
+    <update id="softDelete">
+        UPDATE t_activity
+        SET is_deleted = 1,
+        version = version + 1,
+        updated_at = NOW()
+        WHERE id = #{id}
+        AND is_deleted = 0
+    </update>
+
+    <update id="revokePostersByActivityId">
+        UPDATE t_poster
+        SET is_revoked = 1
+        WHERE activity_id = #{activityId}
+        AND is_revoked = 0
+    </update>
+
+    <update id="revokeTokensByActivityId">
+        UPDATE t_checkin_token
+        SET is_revoked = 1
+        WHERE activity_id = #{activityId}
+        AND is_revoked = 0
+    </update>
+
+</mapper>
