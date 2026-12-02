@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.xdu.activity.mapper.CheckinPolicyMapper">
+
+    <select id="findByActivityId" resultType="com.xdu.activity.entity.CheckinPolicy">
+        SELECT activity_id, mode, open_time, close_time,
+               center_lat, center_lng, radius_m, max_accuracy_m,
+               refresh_seconds, updated_at
+        FROM t_checkin_policy
+        WHERE activity_id = #{activityId}
+    </select>
+
+    <insert id="upsert" parameterType="com.xdu.activity.entity.CheckinPolicy">
+        INSERT INTO t_checkin_policy (
+            activity_id, mode, open_time, close_time,
+            center_lat, center_lng, radius_m, max_accuracy_m,
+            refresh_seconds, updated_at
+        ) VALUES (
+            #{activityId}, #{mode}, #{openTime}, #{closeTime},
+            #{centerLat}, #{centerLng}, #{radiusM}, #{maxAccuracyM},
+            #{refreshSeconds}, #{updatedAt}
+        )
+        ON DUPLICATE KEY UPDATE
+            mode = VALUES(mode),
+            open_time = VALUES(open_time),
+            close_time = VALUES(close_time),
+            center_lat = VALUES(center_lat),
+            center_lng = VALUES(center_lng),
+            radius_m = VALUES(radius_m),
+            max_accuracy_m = VALUES(max_accuracy_m),
+            refresh_seconds = VALUES(refresh_seconds),
+            updated_at = VALUES(updated_at)
+    </insert>
+
+</mapper>

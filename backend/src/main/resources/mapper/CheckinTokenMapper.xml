@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.xdu.activity.mapper.CheckinTokenMapper">
+
+    <insert id="insert" parameterType="com.xdu.activity.entity.CheckinToken">
+        INSERT INTO t_checkin_token (id, activity_id, token_hash, issued_at, expires_at, is_revoked)
+        VALUES (#{id}, #{activityId}, #{tokenHash}, #{issuedAt}, #{expiresAt}, #{isRevoked})
+    </insert>
+
+    <select id="findByTokenHash" resultType="com.xdu.activity.entity.CheckinToken">
+        SELECT id, activity_id, token_hash, issued_at, expires_at, is_revoked
+        FROM t_checkin_token
+        WHERE token_hash = #{tokenHash}
+        LIMIT 1
+    </select>
+
+    <update id="revokeAllByActivityId">
+        UPDATE t_checkin_token
+        SET is_revoked = 1
+        WHERE activity_id = #{activityId}
+          AND is_revoked = 0
+    </update>
+
+</mapper>

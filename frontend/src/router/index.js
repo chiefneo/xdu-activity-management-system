@@ -41,7 +41,7 @@ const routes = [
   {
     path: '/checkin/:activityId',
     name: 'PublicCheckin',
-    component: () => import('../views/public/PublicCheckinPlaceholder.vue'),
+    component: () => import('../views/public/PublicCheckinView.vue'),
     meta: { title: '现场扫码签到' }
   }
 ]

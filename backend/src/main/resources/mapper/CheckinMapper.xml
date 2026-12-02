@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.xdu.activity.mapper.CheckinMapper">
+
+    <insert id="insert" parameterType="com.xdu.activity.entity.Checkin">
+        INSERT INTO t_checkin (
+            id, registration_id, token_id, method, checked_at,
+            latitude, longitude, accuracy_m, distance_m
+        ) VALUES (
+            #{id}, #{registrationId}, #{tokenId}, #{method}, #{checkedAt},
+            #{latitude}, #{longitude}, #{accuracyM}, #{distanceM}
+        )
+    </insert>
+
+    <select id="findByRegistrationId" resultType="com.xdu.activity.entity.Checkin">
+        SELECT id, registration_id, token_id, method, checked_at,
+               latitude, longitude, accuracy_m, distance_m
+        FROM t_checkin
+        WHERE registration_id = #{registrationId}
+        LIMIT 1
+    </select>
+
+    <select id="countByActivityId" resultType="int">
+        SELECT COUNT(*)
+        FROM t_checkin c
+        JOIN t_registration r ON r.id = c.registration_id
+        WHERE r.activity_id = #{activityId}
+    </select>
+
+</mapper>
