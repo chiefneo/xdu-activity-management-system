@@ -109,8 +109,9 @@
           </template>
         </el-table-column>
 
-        <el-table-column label="操作" width="190" fixed="right" align="center">
+        <el-table-column label="操作" width="255" fixed="right" align="center">
           <template #default="{ row }">
+            <el-button link type="success" @click="openPublish(row)">宣传/名单</el-button>
             <el-button link type="info" @click="openDetail(row)">详情</el-button>
             <el-button link type="primary" @click="openEdit(row)">编辑</el-button>
             <el-button link type="danger" @click="handleDelete(row)">删除</el-button>
@@ -136,6 +137,13 @@
       v-model:visible="formVisible"
       :activity="editingActivity"
       @saved="loadData"
+    />
+
+    <!-- 宣传页 / 附件 / 报名名单抽屉 -->
+    <ActivityPublishDrawer
+      v-model:visible="publishVisible"
+      :activity="publishActivity"
+      @changed="loadData"
     />
 
     <!-- 活动详情抽屉 -->
@@ -183,6 +191,7 @@ import { onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { deleteActivity, getActivityDetail, queryActivities } from '../../api/activity'
 import ActivityFormDialog from './ActivityFormDialog.vue'
+import ActivityPublishDrawer from './ActivityPublishDrawer.vue'
 
 const loading = ref(false)
 const records = ref([])
@@ -201,6 +210,8 @@ const formVisible = ref(false)
 const editingActivity = ref(null)
 const detailVisible = ref(false)
 const detailActivity = ref(null)
+const publishVisible = ref(false)
+const publishActivity = ref(null)
 
 const TYPE_MAP = {
   LECTURE: '讲座',
@@ -265,6 +276,11 @@ function handleSizeChange() {
 function openCreate() {
   editingActivity.value = null
   formVisible.value = true
+}
+
+function openPublish(row) {
+  publishActivity.value = row
+  publishVisible.value = true
 }
 
 async function openEdit(row) {

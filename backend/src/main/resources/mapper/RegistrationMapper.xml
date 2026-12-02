@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.xdu.activity.mapper.RegistrationMapper">
+
+    <insert id="insert" parameterType="com.xdu.activity.entity.Registration">
+        INSERT INTO t_registration (id, activity_id, name, phone, college_id, registered_at)
+        VALUES (#{id}, #{activityId}, #{name}, #{phone}, #{collegeId}, #{registeredAt})
+    </insert>
+
+    <select id="countByActivityId" resultType="int">
+        SELECT COUNT(*)
+        FROM t_registration
+        WHERE activity_id = #{activityId}
+    </select>
+
+    <select id="findByActivityIdAndPhone" resultType="com.xdu.activity.entity.Registration">
+        SELECT id, activity_id, name, phone, college_id, registered_at
+        FROM t_registration
+        WHERE activity_id = #{activityId}
+        AND phone = #{phone}
+        LIMIT 1
+    </select>
+
+    <select id="listByActivityId" resultType="com.xdu.activity.entity.Registration">
+        SELECT
+        r.id, r.activity_id, r.name, r.phone, r.college_id, r.registered_at,
+        c.name AS college_name,
+        ch.checked_at AS checked_at,
+        ch.method AS checkin_method
+        FROM t_registration r
+        JOIN t_college c ON c.id = r.college_id
+        LEFT JOIN t_checkin ch ON ch.registration_id = r.id
+        WHERE r.activity_id = #{activityId}
+        ORDER BY r.registered_at DESC, r.id DESC
+    </select>
+
+</mapper>

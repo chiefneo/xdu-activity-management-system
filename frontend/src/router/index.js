@@ -35,7 +35,7 @@ const routes = [
   {
     path: '/p/:publicCode',
     name: 'PublicPoster',
-    component: () => import('../views/public/PublicPosterPlaceholder.vue'),
+    component: () => import('../views/public/PublicPosterView.vue'),
     meta: { title: '活动宣传页' }
   },
   {

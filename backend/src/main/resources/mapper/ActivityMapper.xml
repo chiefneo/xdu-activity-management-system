@@ -154,4 +154,13 @@
         AND is_revoked = 0
     </update>
 
+    <update id="updatePublishedPoster">
+        UPDATE t_activity
+        SET published_at = COALESCE(published_at, #{now}),
+        poster_version = #{posterVersion},
+        updated_at = #{now}
+        WHERE id = #{id}
+        AND is_deleted = 0
+    </update>
+
 </mapper>

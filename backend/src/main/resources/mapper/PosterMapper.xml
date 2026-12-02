@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.xdu.activity.mapper.PosterMapper">
+
+    <insert id="insert" parameterType="com.xdu.activity.entity.Poster">
+        INSERT INTO t_poster (id, activity_id, version_no, public_code, valid_from, valid_until, is_revoked, generated_at)
+        VALUES (#{id}, #{activityId}, #{versionNo}, #{publicCode}, #{validFrom}, #{validUntil}, #{isRevoked}, #{generatedAt})
+    </insert>
+
+    <select id="findByPublicCode" resultType="com.xdu.activity.entity.Poster">
+        SELECT id, activity_id, version_no, public_code, valid_from, valid_until, is_revoked, generated_at
+        FROM t_poster
+        WHERE public_code = #{publicCode}
+        LIMIT 1
+    </select>
+
+    <select id="findLatestActiveByActivityId" resultType="com.xdu.activity.entity.Poster">
+        SELECT id, activity_id, version_no, public_code, valid_from, valid_until, is_revoked, generated_at
+        FROM t_poster
+        WHERE activity_id = #{activityId}
+        AND is_revoked = 0
+        ORDER BY version_no DESC
+        LIMIT 1
+    </select>
+
+    <select id="listByActivityId" resultType="com.xdu.activity.entity.Poster">
+        SELECT id, activity_id, version_no, public_code, valid_from, valid_until, is_revoked, generated_at
+        FROM t_poster
+        WHERE activity_id = #{activityId}
+        ORDER BY version_no DESC
+    </select>
+
+    <update id="revokeAllByActivityId">
+        UPDATE t_poster
+        SET is_revoked = 1
+        WHERE activity_id = #{activityId}
+        AND is_revoked = 0
+    </update>
+
+</mapper>

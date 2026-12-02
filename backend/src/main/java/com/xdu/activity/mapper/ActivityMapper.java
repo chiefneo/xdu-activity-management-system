@@ -52,4 +52,7 @@ public interface ActivityMapper {
     int revokePostersByActivityId(@Param("activityId") Long activityId);
 
     int revokeTokensByActivityId(@Param("activityId") Long activityId);
+    int updatePublishedPoster(@Param("id") Long id,
+                              @Param("posterVersion") int posterVersion,
+                              @Param("now") LocalDateTime now);
 }
