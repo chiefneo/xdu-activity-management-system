@@ -33,12 +33,35 @@
 xdu-activity-management-system/
 ├── .gitignore
 ├── README.md
+├── sql/
+│   ├── 01_schema.sql              # MySQL 8.4 九张核心业务表与约束索引
+│   ├── 02_seed_base.sql           # 默认管理员与西电学院字典基础数据
+│   └── 03_seed_demo.sql           # 演示活动与报名种子数据
+├── backend/                       # Spring Boot 3 + MyBatis + JWT 后端服务
+├── frontend/                      # Vue 3 + Element Plus + Vant 4 前端工程
 └── docs/
     ├── 实训题目及要求（2026 ）.docx
     └── 高校学生活动全流程管理系统_完整版报告.docx
 ```
 
-> 后续前后端工程代码计划按 `backend/`（Spring Boot + MyBatis）与 `frontend/`（Vue 3）目录结构组织开发。
+## 快速启动（本地开发）
+
+1. **初始化数据库**：在 DBeaver 或 MySQL 客户端中依次执行 `sql/01_schema.sql`、`sql/02_seed_base.sql`（可选执行 `sql/03_seed_demo.sql` 导入演示活动）。
+2. **启动后端**（需 JDK 17+，先配置数据库密码环境变量）：
+   ```powershell
+   $env:DB_USER="root"
+   $env:DB_PASSWORD="<你的MySQL密码>"
+   # 使用 IntelliJ IDEA 打开 backend/pom.xml 运行 ActivityApplication，或通过 Maven 运行：
+   mvn -f backend/pom.xml spring-boot:run
+   ```
+   > 默认初始管理员账号：`admin` / `Admin@2026`（首次启动会自动校验并写入合法 BCrypt 口令哈希）。
+3. **启动前端**（需 Node.js 20+）：
+   ```powershell
+   cd frontend
+   npm install
+   npm run dev
+   ```
+   浏览器访问 `http://localhost:5173/admin/login` 即可登录管理端。
 
 ## 团队成员与分工
 

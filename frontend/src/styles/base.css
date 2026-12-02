@@ -1,0 +1,23 @@
+:root {
+  --xdu-navy: #1b4965;
+  --xdu-blue: #2b6cb0;
+  --xdu-bg: #f1f5f9;
+  --xdu-text: #1e293b;
+  --xdu-muted: #64748b;
+  --xdu-border: #e2e8f0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  background-color: var(--xdu-bg);
+  color: var(--xdu-text);
+  font-family: 'Microsoft YaHei', 'PingFang SC', -apple-system, BlinkMacSystemFont, sans-serif;
+}

@@ -6,6 +6,17 @@
 # Document render output
 _work/render/
 _work/_qa_*/
+
+# IDE & Java build
 .idea/
 *.iml
 target/
+
+# Frontend build & dependencies
+node_modules/
+dist/
+.env.local
+
+# Local uploaded attachments & logs
+uploads/
+*.log

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.xdu.activity.mapper.CollegeMapper">
+
+    <select id="listAll" resultType="com.xdu.activity.entity.College">
+        SELECT id, name, enabled, sort_order
+        FROM t_college
+        ORDER BY sort_order ASC, id ASC
+    </select>
+
+    <select id="listEnabled" resultType="com.xdu.activity.entity.College">
+        SELECT id, name, enabled, sort_order
+        FROM t_college
+        WHERE enabled = 1
+        ORDER BY sort_order ASC, id ASC
+    </select>
+
+    <select id="findById" resultType="com.xdu.activity.entity.College">
+        SELECT id, name, enabled, sort_order
+        FROM t_college
+        WHERE id = #{id}
+    </select>
+
+    <select id="findByName" resultType="com.xdu.activity.entity.College">
+        SELECT id, name, enabled, sort_order
+        FROM t_college
+        WHERE name = #{name}
+        LIMIT 1
+    </select>
+
+    <insert id="insert" parameterType="com.xdu.activity.entity.College">
+        INSERT INTO t_college (id, name, enabled, sort_order)
+        VALUES (#{id}, #{name}, #{enabled}, #{sortOrder})
+    </insert>
+
+    <update id="updateEnabled">
+        UPDATE t_college
+        SET enabled = #{enabled}
+        WHERE id = #{id}
+    </update>
+
+</mapper>
